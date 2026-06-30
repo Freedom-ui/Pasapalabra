@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pasapalabra</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <button id="logo-home-btn" class="logo-btn" type="button">Pasapalabra</button>
+  <nav>
+    <button class="tab-btn active" data-view="game">Jugar</button>
+    <button class="tab-btn" data-view="admin">Editor</button>
+    <button class="tab-btn" data-view="history">Puntuaciones</button>
+    <button id="theme-switch" class="theme-switch" type="button" aria-label="Cambiar tema claro/oscuro" title="Cambiar tema">
+      <svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg>
+      <span class="theme-thumb"></span>
+      <svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5z"></path></svg>
+    </button>
+  </nav>
+</header>
+
+<!-- ===================== VISTA: JUGAR ===================== -->
+<section id="view-game" class="view active">
+
+  <!-- ---------- HERO DE CONFIGURACIÓN ---------- -->
+  <div id="setup-hero" class="hero">
+    <div id="hero-rosco-bg" class="hero-rosco-bg"></div>
+    <h1 class="hero-title">PASAPALABRA</h1>
+
+    <div id="setup-panel" class="panel setup-panel">
+      <div class="mode-switch">
+        <button class="mode-btn active" data-mode="individual">Individual</button>
+        <button class="mode-btn" data-mode="multi">Multijugador</button>
+      </div>
+
+      <div id="individual-fields">
+        <label>Set de preguntas
+          <select id="setup-set"></select>
+        </label>
+        <label>Nombre del jugador
+          <input id="setup-player" type="text" value="Jugador" />
+        </label>
+      </div>
+
+      <div id="multi-fields" class="hidden">
+        <label>Número de jugadores
+          <select id="setup-num-players">
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </label>
+        <div id="multi-player-names"></div>
+      </div>
+
+      <label>Tiempo por jugador (minutos)
+        <input id="setup-time" type="number" min="1" max="60" step="0.5" value="3" />
+      </label>
+      <button id="start-game-btn" class="primary">Empezar rosco</button>
+    </div>
+  </div>
+
+  <!-- ---------- PARTIDA INDIVIDUAL ---------- -->
+  <div id="game-panel" class="hidden">
+    <div class="game-stage game-stage-grid">
+      <button id="pause-btn" class="pause-btn" type="button">Pausar</button>
+
+      <aside class="side-panel">
+        <h3 class="side-panel-title">Marcador</h3>
+        <div class="stats stats-vertical">
+          <span class="stat correct">✔ Aciertos <b id="stat-correct">0</b></span>
+          <span class="stat wrong">✘ Errores <b id="stat-wrong">0</b></span>
+          <span class="stat passed">↻ Pasadas <b id="stat-passed">0</b></span>
+        </div>
+      </aside>
+
+      <div class="stage-center">
+        <div class="stage-row">
+          <div class="timer-block">
+            <div class="timer-wrap timer-wrap-lg">
+              <svg viewBox="0 0 100 100" class="timer-ring">
+                <circle cx="50" cy="50" r="45" class="timer-bg"></circle>
+                <circle cx="50" cy="50" r="45" class="timer-fg" id="timer-ring-fg"></circle>
+              </svg>
+              <span id="timer-text">3:00</span>
+            </div>
+            <span class="timer-label">Tiempo restante</span>
+          </div>
+
+          <div class="rosco-wrap">
+            <div id="rosco" class="rosco"></div>
+            <div class="rosco-center">
+              <p id="question-prefix" class="question-prefix"></p>
+              <p id="question-text" class="question-text">Pulsa "Empezar rosco"</p>
+            </div>
+            <div id="pause-overlay" class="pause-overlay hidden">
+              <div>
+                <p>Pausado</p>
+                <button id="pause-overlay-resume" class="primary" type="button">Reanudar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="answer-bar">
+          <input id="answer-input" type="text" placeholder="Escribe tu respuesta y pulsa Enter" autocomplete="off" />
+          <button id="btn-correct" class="ok">Correcto</button>
+          <button id="btn-wrong" class="bad">Incorrecto</button>
+          <button id="btn-pass" class="pass">Pasapalabra</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---------- PARTIDA MULTIJUGADOR ---------- -->
+  <div id="multi-game-panel" class="hidden">
+    <div class="game-stage game-stage-grid">
+      <button id="multi-pause-btn" class="pause-btn" type="button">Pausar</button>
+
+      <aside class="side-panel">
+        <h3 class="side-panel-title">Jugadores</h3>
+        <div class="player-cards player-cards-vertical" id="player-cards"></div>
+      </aside>
+
+      <div class="stage-center">
+        <div class="turn-banner" id="turn-banner">
+          Turno de <span id="turn-player-name">—</span>
+        </div>
+
+        <div class="stage-row">
+          <div class="timer-block">
+            <div class="timer-wrap timer-wrap-lg">
+              <svg viewBox="0 0 100 100" class="timer-ring">
+                <circle cx="50" cy="50" r="45" class="timer-bg"></circle>
+                <circle cx="50" cy="50" r="45" class="timer-fg" id="multi-timer-ring-fg"></circle>
+              </svg>
+              <span id="multi-timer-text">3:00</span>
+            </div>
+            <span class="timer-label">Tiempo restante</span>
+          </div>
+
+          <div class="rosco-wrap">
+            <div id="multi-rosco" class="rosco"></div>
+            <div class="rosco-center">
+              <p id="multi-question-prefix" class="question-prefix"></p>
+              <p id="multi-question-text" class="question-text"></p>
+              <p class="answer-reveal-label">Respuesta correcta</p>
+              <p id="multi-answer-reveal" class="answer-reveal-text"></p>
+            </div>
+            <div id="multi-pause-overlay" class="pause-overlay hidden">
+              <div>
+                <p>Pausado</p>
+                <button id="multi-pause-overlay-resume" class="primary" type="button">Reanudar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="answer-bar">
+          <button id="multi-btn-correct" class="ok">Correcto</button>
+          <button id="multi-btn-wrong" class="bad">Incorrecto</button>
+          <button id="multi-btn-pass" class="pass">Pasapalabra</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overlay de cambio de turno: le da tiempo al anfitrión para decidir -->
+    <div id="turn-overlay" class="turn-overlay hidden">
+      <div class="turn-overlay-card">
+        <p class="turn-overlay-label" id="turn-overlay-reason">Pasapalabra</p>
+        <h2>Le toca a <span id="turn-overlay-next">—</span></h2>
+        <button id="turn-overlay-continue" class="primary">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---------- RESULTADOS ---------- -->
+  <div id="result-panel" class="panel hidden">
+    <h2>¡Rosco terminado!</h2>
+    <p id="result-summary"></p>
+    <button id="play-again-btn" class="primary">Jugar otra vez</button>
+  </div>
+
+  <div id="multi-result-panel" class="panel multi-result-panel hidden">
+    <h2>Resultados de la partida</h2>
+    <table id="ranking-table">
+      <thead>
+        <tr><th>#</th><th>Jugador</th><th>✔</th><th>✘</th><th>↻</th><th>Tiempo restante</th><th>Puntos</th></tr>
+      </thead>
+      <tbody id="ranking-tbody"></tbody>
+    </table>
+    <button id="multi-play-again-btn" class="primary">Jugar otra vez</button>
+  </div>
+</section>
+
+<!-- ===================== VISTA: EDITOR ===================== -->
+<section id="view-admin" class="view">
+  <h2>Editor de preguntas</h2>
+
+  <div class="admin-card">
+    <h3>1. Elige un set</h3>
+    <div class="admin-row">
+      <label class="admin-field">Set a editar
+        <select id="admin-set"></select>
+      </label>
+      <button id="delete-set-btn" class="bad">Eliminar set</button>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <h3>2. Configura el set seleccionado</h3>
+    <div class="admin-row">
+      <label class="admin-field admin-field-grow">Nombre del set
+        <input id="admin-set-name" type="text" placeholder="Nombre del set" />
+      </label>
+      <label class="admin-field">Tiempo por defecto (minutos)
+        <input id="admin-set-time" type="number" min="1" max="60" step="0.5" />
+      </label>
+      <button id="save-set-time-btn" class="good">Guardar cambios</button>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <h3>3. O crea un set nuevo</h3>
+    <div class="admin-row">
+      <label class="admin-field admin-field-grow">Nombre del nuevo set
+        <input id="new-set-name" type="text" placeholder="Nombre del nuevo set" />
+      </label>
+      <label class="admin-field">Minutos
+        <input id="new-set-time" type="number" placeholder="Minutos" value="3" min="1" step="0.5" />
+      </label>
+      <button id="create-set-btn">+ Crear set</button>
+    </div>
+  </div>
+
+  <h3 class="admin-section-title">4. Edita las preguntas</h3>
+  <table id="questions-table">
+    <thead>
+      <tr><th>Letra</th><th>Pista</th><th>Pregunta</th><th>Respuesta</th><th></th></tr>
+    </thead>
+    <tbody id="questions-tbody"></tbody>
+  </table>
+</section>
+
+<!-- ===================== BARRA FLOTANTE: GUARDAR CAMBIOS DE PREGUNTAS ===================== -->
+<div id="save-all-questions-bar" class="floating-save-bar hidden">
+  <button id="save-all-questions-btn" class="good">Guardar cambios</button>
+</div>
+
+<!-- ===================== VISTA: HISTORIAL ===================== -->
+<section id="view-history" class="view">
+  <h2>Puntuaciones guardadas</h2>
+  <button id="clear-history-btn" class="bad">Borrar historial</button>
+  <table id="history-table">
+    <thead>
+      <tr><th>Fecha</th><th>Modo</th><th>Jugador</th><th>Set</th><th>✔</th><th>✘</th><th>↻</th><th>Tiempo</th><th>Puntos</th><th>Resultado</th></tr>
+    </thead>
+    <tbody id="history-tbody"></tbody>
+  </table>
+</section>
+
+<!-- ===================== MODAL DE CONFIRMACIÓN ===================== -->
+<div id="confirm-modal" class="turn-overlay hidden">
+  <div class="turn-overlay-card confirm-modal-card">
+    <p id="confirm-modal-message" class="confirm-modal-message"></p>
+    <div class="confirm-modal-actions">
+      <button id="confirm-modal-cancel" class="cancel-btn" type="button">Cancelar</button>
+      <button id="confirm-modal-accept" class="primary" type="button">Aceptar</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "pasapalabra-rosco",
+  "version": "0.1.0",
+  "description": "Juego de Pasapalabra (rosco) personalizable con base de datos SQLite",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.3.0",
+    "express": "^4.19.2"
+  }
+}
